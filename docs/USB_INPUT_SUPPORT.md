@@ -1,4 +1,4 @@
-# Game Bub USB ports, controllers and keyboard support
+# Game Bub USB ports, controllers, keyboards and mice
 
 Checked against the public documentation, firmware and hardware sources on
 2026-10-15. This describes the inspected source versions; an individual
@@ -12,10 +12,11 @@ provides the **USB host** that communicates with external controllers.
 
 | Connection | Supported inputs |
 |---|---|
-| Handheld USB-C directly | No external USB controller or keyboard input in the inspected firmware. Device functions include serial/debug, SD-card mass storage and communication with the dock. |
+| Handheld USB-C directly | No external USB controller, keyboard or mouse input in the inspected firmware. Device functions include serial/debug, SD-card mass storage and communication with the dock. |
 | Dock USB-A | Xbox Series X/S controllers, generic Xbox-compatible XInput controllers and XInput-compatible dongles. |
 | Dock Bluetooth | PlayStation 3/4/5; supported Xbox Wireless models 1708 and 1914; Switch Pro; Wii U Pro; Wii Classic; and many 8BitDo Bluetooth controllers. |
 | Keyboard through the dock | No implemented keyboard input path in the inspected firmware. |
+| Mouse through the dock, USB or Bluetooth | No implemented mouse input path in the inspected firmware. |
 
 The controller list is documented in the
 [official dock guide](https://docs.gamebub.net/user-guide/dock/). Compatibility
@@ -25,8 +26,8 @@ claim that every device sold under those brands works.
 The dock firmware includes a generic USB HID driver, but its report handler
 still has a TODO to parse reports and produce input events. Enumeration or
 receipt of HID reports therefore does not establish working generic gamepad
-or keyboard support. The Bluetooth callback forwards gamepad-class data, with
-no keyboard handling in that path.
+or keyboard/mouse support. The Bluetooth callback forwards gamepad-class data,
+with no keyboard or mouse handling in that path.
 
 Sources:
 
@@ -112,6 +113,32 @@ References:
 - [Current InputV0 interface](https://github.com/alanswx/framework/blob/6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930/src/main/scala/net/gamebub/framework/interface/InputV0.scala)
 - [Framework register map and button override](https://github.com/alanswx/framework/blob/6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930/src/main/scala/platform/handheld/HandheldTop.scala)
 - [Handheld gamepad request handling](https://github.com/elipsitz/gamebub/blob/ce607713c7dcd87fe42d5c0de5d4be040e61a47f/firmware/handheld/src/control/mod.rs)
+
+## Mouse support
+
+**Mice are not currently supported**, either directly through the handheld's
+USB-C port or through the dock's USB/Bluetooth input paths at the inspected
+revisions. This conclusion comes from the firmware paths described above:
+the handheld has no USB host input mode, the dock's generic HID report parser
+is unfinished, and its Bluetooth callback only forwards gamepad-class data.
+Bluepad32's capabilities alone do not establish support in Game Bub's
+integration. This was a source inspection, not a physical mouse test.
+
+The framework's `InputV0` also has no mouse motion, wheel or mouse-button
+interface. Controller analog axes in the dock protocol do not provide a
+defined mouse transport to computer cores.
+
+Adding actual mouse support would require HID report handling, a firmware
+transport for relative X/Y motion, buttons and any wheel input, and an optional
+framework interface. Each computer core would then translate that input into
+its emulated mouse protocol. Motion accumulation and delivery need to preserve
+movement between core reads. Direct handheld USB use has the same host-mode
+and peripheral-power constraints as a keyboard.
+
+A wired mouse through the dock would be the easiest hardware starting point,
+but still needs the firmware/framework/core integration. Mapping mouse buttons
+to existing gamepad buttons would be a narrower feature and would not supply
+normal mouse movement to IIgs, ADAM or other computer cores.
 
 ## Practical starting point
 
