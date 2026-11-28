@@ -1075,5 +1075,6 @@ Results (simulated/routed, not device-tested):
 - `package.py --release-zip build/MCR_GameBub_v0.7.0.zip` passes
   `check_release.py`. No GitHub release made.
 
-Not yet device-tested on v1.1 firmware; v0.6.0 remains the release for
-firmware 1.0.x.
+Owner hardware test on firmware v1.1.0-beta5, 2026-11-28: "they seem to
+work well" (games not itemized). Released as v0.7.0 with that tested
+bitstream; v0.6.0 remains the release for firmware 1.0.x.

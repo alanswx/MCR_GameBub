@@ -6,7 +6,8 @@ been confirmed on the handheld. This package contains no game ROMs, sound
 PROM data or music samples. Supply your own matching MAME sets.
 
 **Requires Game Bub firmware v1.1.0-beta5 or later.** v0.7.0 is rebuilt on the
-v1.1.0-beta5 framework; older firmware will not load it. v0.6.0 remains the
+v1.1.0-beta5 framework and was tested on the handheld with that firmware;
+older firmware will not load it. v0.6.0 remains the
 version for firmware 1.0.x.
 
 ## Install
