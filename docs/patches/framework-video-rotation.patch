@@ -1,13 +1,16 @@
-From 6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930 Mon Sep 17 00:00:00 2001
+From c5dc0d5c441d2d88a1f8ebc372eb71cd8eb92340 Mon Sep 17 00:00:00 2001
 From: Alan Steremberg <alan.steremberg@gmail.com>
 Date: Wed, 14 Oct 2026 20:54:14 -0700
 Subject: [PATCH] Add optional frame-buffer read rotation for portrait cores
 
+Rebased onto upstream v1.1.0-beta5 (3845381). Upstream now uses register
+0x0108 for input capabilities, so the informational requested-rotation
+register moves to 0x010C.
 ---
  .../lib/video/FramebufferTransform.scala      | 83 +++++++++++++++++++
  .../interface/VideoTransformV0.scala          | 11 +++
  .../scala/platform/handheld/HandheldTop.scala | 49 ++++++++++-
- 3 files changed, 141 insertions(+), 2 deletions(-)
+ 3 files changed, 142 insertions(+), 1 deletion(-)
  create mode 100644 src/main/scala/lib/video/FramebufferTransform.scala
  create mode 100644 src/main/scala/net/gamebub/framework/interface/VideoTransformV0.scala
 
@@ -118,19 +121,19 @@ index 0000000..dbcdd0c
 +  val rotation = Output(UInt(2.W))
 +}
 diff --git a/src/main/scala/platform/handheld/HandheldTop.scala b/src/main/scala/platform/handheld/HandheldTop.scala
-index e31ba55..182e1bd 100644
+index 95f88e6..00e0cba 100644
 --- a/src/main/scala/platform/handheld/HandheldTop.scala
 +++ b/src/main/scala/platform/handheld/HandheldTop.scala
 @@ -5,7 +5,7 @@ import chisel3.util._
  import _root_.circt.stage.ChiselStage
  import lib.mem.{MemoryInterface, MemoryMap, RegisterMap}
- import lib.util.{FractionalDivider, ButtonFilter}
+ import lib.util.FractionalDivider
 -import lib.video.{Color, ColorARGB, ColorRGB}
 +import lib.video.{Color, ColorARGB, ColorRGB, FramebufferTransform, FrameRotationLatch}
  import net.gamebub.framework.{Core, CoreException}
  import net.gamebub.framework.interface._
  import platform.handheld.display._
-@@ -231,6 +231,13 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+@@ -232,6 +232,13 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
      case None => throw new CoreException("'video' is required")
    }
  
@@ -144,16 +147,16 @@ index e31ba55..182e1bd 100644
    // Video filter
    val videoFilterIn = Wire(ColorRGB(videoColorDepthR, videoColorDepthG, videoColorDepthB))
    val videoFilterOut = Wire(ColorRGB(8))
-@@ -471,7 +478,7 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
-       // Framework status
-       0x2000 -> RegisterMap.Entry.r(buttonState),
-       0x2004 -> RegisterMap.Entry.r(RegNext(RegNext(io.cartridge.switch))),
--    )
-+    ) ++ coreVideoRotation.toSeq.map(rotation => 0x0108 -> RegisterMap.Entry.r(rotation))
+@@ -501,6 +508,8 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+       ),
+     )
+     ++ input.registerEntries
++    // Requested game-layer rotation (informational; only for cores with videoTransform)
++    ++ coreVideoRotation.toSeq.map(rotation => 0x010C -> RegisterMap.Entry.r(rotation))
    )
  
-   val overlayInterface = Wire(new MemoryInterface(addressWidth = 18, dataWidth = 16))
-@@ -572,6 +579,15 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+   val framebufferSpiBits = if ((videoColorDepthR + videoColorDepthG + videoColorDepthB) > 16) 32 else 16
+@@ -610,6 +619,15 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
      val framebufferReadAddress = Wire(UInt(log2Ceil(videoWidth * videoHeight).W))
      val overlayReadAddress = Wire(UInt(log2Ceil(overlayWidth * overlayHeight).W))
  
@@ -169,7 +172,7 @@ index e31ba55..182e1bd 100644
      val audioData = XpmCdcHandshake.continuous(clock, coreAudioData)
  
      // Buffering the read allows this to be a block ram instead of distributed ram
-@@ -667,6 +683,7 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+@@ -714,6 +732,7 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
          }
        }
        val hdmiFramePulse = io.hdmiCy === (hdmiFrameHeight - 1).U
@@ -177,7 +180,7 @@ index e31ba55..182e1bd 100644
        framebufferIndex := regHdmiFrame
        when (hdmiFramePulse && !RegNext(hdmiFramePulse)) {
          regHdmiFrame := lastFrameComplete
-@@ -685,6 +702,19 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+@@ -732,6 +751,19 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
          videoY >= videoOffsetY.U &&
          videoY < (videoOffsetY + (videoHeight * videoScale)).U
  
@@ -197,7 +200,7 @@ index e31ba55..182e1bd 100644
        // Scale overlay
        val overlayScale = (screenWidth / overlayWidth).min(screenHeight / overlayHeight)
        val overlayOffsetX = (screenWidth - (overlayWidth * overlayScale)) / 2
-@@ -714,6 +744,7 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+@@ -761,6 +793,7 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
        val dpiY = if (revision.displayRotate) dpiDriverIo.pixelX else dpiDriverIo.pixelY
        videoX := dpiX
        videoY := dpiY
@@ -205,7 +208,7 @@ index e31ba55..182e1bd 100644
        framebufferIndex := dpiDriverIo.displayFrame
  
        // Scale and center framebuffer without output video.
-@@ -732,6 +763,20 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
+@@ -779,6 +812,20 @@ class HandheldTop[T <: Core](coreFactory: () => T, revision: Revision) extends M
          dpiY >= videoOffsetY.U &&
          dpiY < (videoOffsetY + (videoHeight * videoScale)).U
  

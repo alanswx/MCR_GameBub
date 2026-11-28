@@ -14,6 +14,8 @@ the sideways grip remains awkward. Rotation is complete for now.
 Version 0.6.0 adds Environmental Discs of Tron with Squawk & Talk speech;
 the owner has confirmed its speech sounds great on the device.
 It retains the corrected Domino Man alignment and startup reset sequence.
+Version 0.7.0 rebuilds the core on framework v1.1.0-beta5 and **requires Game
+Bub firmware v1.1.0-beta5 or later**; use v0.6.0 on firmware 1.0.x.
 
 Select inserts a coin. Use Start for player 1 unless noted below. Controls are:
 
@@ -69,6 +71,17 @@ for sound and sprite ROMs, and 320×240 video. **Picture → Auto** preserves
 MCR1's nearly square original picture and uses 4:3 for the other boards.
 Manual 4:3 and native-width overrides remain available.
 
+## Credits
+
+- **Dar** ([darfpga](http://darfpga.blogspot.fr)): the MCR1, MCR2, MCR3 and
+  MCR3 Mono arcade cores (MiSTer-devel `Arcade-MCR*_MiSTer`) this port is built from.
+- Components, with notices kept in the source and under `licenses/`:
+  **Daniel Wallner** and **Sorgelig** (T80 Z80), **Jorge Cwik** (FX68K 68000),
+  **MikeJ** and **Peter Wendrich** (sound and support logic), **John Kent** (6800),
+  **Jose Tejada Gomez** (jt680x, speech CPU).
+- **Alan Steremberg (alanswx)**: the Game Bub rev 4 port, Squawk & Talk speech,
+  offline ROM builder and the framework rotation change.
+
 ## Local ROM preparation
 
 No game ROMs or sound PROM data are included. Supply your own game sets.
@@ -123,8 +136,9 @@ cd MCR_GameBub
 ```
 
 The framework submodule uses
-[`alanswx/framework`](https://github.com/alanswx/framework/tree/feature/video-rotation),
-pinned to commit `6e5adf7` on `feature/video-rotation`. Upstream remains
+[`alanswx/framework`](https://github.com/alanswx/framework/tree/feature/video-rotation-beta5),
+pinned to commit `c5dc0d5` on `feature/video-rotation-beta5` (the rotation
+change on upstream v1.1.0-beta5; v0.6.0 used `6e5adf7` on `feature/video-rotation`). Upstream remains
 `gamebub/framework`; the fork keeps the rotation change separate for review.
 Existing checkouts can run `git submodule sync` followed by
 `git submodule update --init --recursive`.
@@ -174,7 +188,7 @@ The bitstream is
 [v0.6.0 release](https://github.com/alanswx/MCR_GameBub/releases/tag/v0.6.0),
 which includes installation instructions and the offline HTML converter.
 To reproduce that package after a passing build, run
-`python3 scripts/package.py --release-zip build/MCR_GameBub_v0.6.0.zip`.
+`python3 scripts/package.py --release-zip build/MCR_GameBub_v0.7.0.zip`.
 See [the installation guide](docs/RELEASE_README.md). Stage a local hardware
 test with `python3 scripts/package.py`. Copy `build/sdcard/cores/alanswx.MCR`
 to your SD card's `cores/` folder (beside the original MCR3 core), put your
@@ -186,7 +200,7 @@ For a private SD-card ZIP containing your local ROMs and PROM:
 
 ```sh
 python3 scripts/package.py --roms scratch/roms \
-  --zip build/MCR_GameBub_games_v0.6.0.zip
+  --zip build/MCR_GameBub_games_v0.7.0.zip
 ```
 
 The ZIP includes only this core, all 19 catalog ROMs, the PROM, installation notes,

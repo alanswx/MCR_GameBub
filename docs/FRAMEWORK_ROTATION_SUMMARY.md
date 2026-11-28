@@ -45,7 +45,7 @@ through blanking, including the LCD's column-oriented scan.
 
 The two-bit request crosses clock domains through an XPM handshake, then takes
 effect at an output frame boundary during blanking. This prevents orientation
-changes partway through a visible frame. Register `0x0108` reports the core's
+changes partway through a visible frame. Register `0x010C` reports the core's
 **requested** transform; it is informational, not a firmware rotation control,
 and does not report the independently latched scanout state.
 
@@ -108,8 +108,12 @@ submission. Simulated HDMI coverage is not a physical dock test.
 - Framework fork and branch:
   [alanswx/framework, feature/video-rotation](https://github.com/alanswx/framework/tree/feature/video-rotation).
 - Exact implementation:
-  [6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930](https://github.com/alanswx/framework/commit/6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930),
-  based on upstream `db9d3b0e7989db4a8edc66e47b843097d71f078c`.
+  [c5dc0d5c441d2d88a1f8ebc372eb71cd8eb92340](https://github.com/alanswx/framework/commit/c5dc0d5c441d2d88a1f8ebc372eb71cd8eb92340)
+  on `feature/video-rotation-beta5`, based on upstream v1.1.0-beta5
+  `3845381be15929c4b51b92e60e41ec5094509e47`. Upstream beta5 took `0x0108` for input capabilities, so the
+  rotation register moved to `0x010C`. The original implementation,
+  `6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930` on upstream `db9d3b0`, is the
+  one used by MCR v0.6.0.
 - Complete review patch:
   [framework-video-rotation.patch](patches/framework-video-rotation.patch).
 - Framework source remains a pinned submodule of

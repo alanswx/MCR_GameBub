@@ -47,11 +47,13 @@ Two finished ports are the working templates; copy their patterns:
 ## Rules
 
 * **`framework/` is a submodule of `alanswx/framework`, pinned to rotation
-  commit `6e5adf7` based on upstream `db9d3b0`.** Framework
+  commit `c5dc0d5` (branch `feature/video-rotation-beta5`) based on upstream
+  v1.1.0-beta5 `3845381`; v0.6.0 used `6e5adf7` on `db9d3b0`.** Framework
   changes are allowed only as `docs/FRAMEWORK_CHANGES.md` describes: on a
   branch of a fork, opt-in, default behaviour bit-identical, written to be
   sent upstream. Never push to `gamebub/framework`. The user authorized the
-  public fork and source push; the rotation branch is `feature/video-rotation`.
+  public fork and source push; the rotation branches are `feature/video-rotation` (db9d3b0) and
+  `feature/video-rotation-beta5` (current).
   A bitstream built on a modified framework
   falls under CERN-OHL-S (`framework/LICENSE`), so nothing built on it is
   released until the change is merged upstream, unless the user decides

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Stage the core, or package a ROM-free release or private hardware test."""
 import argparse
+import datetime
+import subprocess
+import sys
 import hashlib
 import json
 import zipfile
@@ -22,6 +25,13 @@ def main():
     if args.release_zip and (args.zip or args.roms):
         parser.error("--release-zip cannot be combined with private bundle options")
     metadata = json.loads((ROOT / "metadata/core.json").read_text())
+    # Packaged core.json gets today's metadata.release_date (the repo copy has none).
+    metadata["metadata"]["release_date"] = datetime.date.today().isoformat()
+    stamped = ROOT / "build/core.json"
+    stamped.parent.mkdir(parents=True, exist_ok=True)
+    stamped.write_text(json.dumps(metadata, indent=4, ensure_ascii=False) + "\n")
+    def metadata_file(name):
+        return stamped if name == "core.json" else ROOT / "metadata" / name
     core_id = metadata["metadata"]["id"]
     bit_name = metadata["bitstreams"][0]["filename"]
     build = ROOT / "build/MCR3-gamebub_rev4"
@@ -39,7 +49,7 @@ def main():
         raise SystemExit("A passing routed timing report is required")
     if args.release_zip:
         # Explicit allowlist: never recurse through the private SD staging folder.
-        sources = [(ROOT / "metadata" / name, f"cores/{core_id}/{name}") for name in
+        sources = [(metadata_file(name), f"cores/{core_id}/{name}") for name in
                    ("core.json", "files.json", "settings.json")]
         sources += [(bit, f"cores/{core_id}/{bit_name}"),
                     (ROOT / "docs/RELEASE_README.md", "README.md"),
@@ -61,12 +71,14 @@ def main():
             for src, name in sources:
                 if archive.read(name) != src.read_bytes():
                     raise SystemExit(f"Release ZIP verification failed: {name}")
+        # Game Bub Core Directory rules (scripts/check_release.py, from its sync.py).
+        subprocess.run([sys.executable, str(ROOT / "scripts/check_release.py"), str(args.release_zip)], check=True)
         print(f"Verified ROM-free release ZIP: {args.release_zip.resolve()}")
         return
     stage = ROOT / "build/sdcard/cores" / core_id
     stage.mkdir(parents=True, exist_ok=True)
     for name in ("core.json", "files.json", "settings.json"):
-        shutil.copyfile(ROOT / "metadata" / name, stage / name)
+        shutil.copyfile(metadata_file(name), stage / name)
     shutil.copyfile(bit, stage / bit_name)
     print(f"Local hardware-test folder: {stage}")
     print("Copy your ssio.prom into that folder, then select a supported MCR ROM at launch.")
@@ -111,7 +123,7 @@ Picture defaults to Auto: native width for MCR1's nearly square picture,
 4:3 for the other boards. Manual overrides remain available.
 If an older picture override was saved, choose Picture -> Auto once.
 Startup double-reset correction is included.
-Version 0.6.0 configures 19 games across MCR1, MCR2, MCR3 and MCR3 Mono.
+Version 0.7.0 configures 19 games across MCR1, MCR2, MCR3 and MCR3 Mono.
 Tron: D-pad move, A fire, L/R spinner. Start+R starts player 2.
 Two Tigers (Tron Conversion): Left/Right turn, A shoot, B bomb, X dogfight.
 L/R also turn; Start+R starts player 2. Player 2's controls are inactive.
@@ -122,7 +134,7 @@ Start+R starts player 2 in Discs of Tron.
 Discs of Tron (upright) has no speech. Choose Discs of Tron (Environmental)
 for the Squawk & Talk speech board. Allow startup to finish, then start a
 game to hear the greeting. Start also inserts a coin in Environmental mode,
-as in the source wrapper. No firmware update is required.
+as in the source wrapper. Requires Game Bub firmware v1.1.0-beta5 or later.
 Journey: D-pad move, A fire, R start player 2. Normal sound is included;
 the separate Separate Ways music sample is not implemented yet.
 Kick: Left/Right or L/R trackball, A kick, B faster movement; Start+R starts P2.

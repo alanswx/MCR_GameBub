@@ -19,7 +19,7 @@ class MCR3 extends Module with Core {
     val videoTransform = new VideoTransformV0()
     val audio = new AudioV0()
     val host = new HostV0()
-    val input = new InputV0()
+    val input = new InputBasicV0()
     val sram = new SramV0()
   })
   bindExtModule("mcr3_gamebub", io, Map())

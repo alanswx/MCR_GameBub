@@ -159,7 +159,7 @@ framework or hardware changes were made as part of this investigation.
 | Handheld firmware, upstream default branch `handheld` | `ce607713c7dcd87fe42d5c0de5d4be040e61a47f` |
 | Dock firmware, upstream `main` | `f326da72ef31ad430f5d6c3c84c19fd99429c395` |
 | Published PCB sources, upstream `main` | `88f578a1a4c4096a33ab038eae82348cafab1229` |
-| Our framework rotation fork | `6e5adf7ed3d8776f504d55e6dbb8d6fcc5cfa930` |
+| Our framework rotation fork | `c5dc0d5c441d2d88a1f8ebc372eb71cd8eb92340` (beta5; `InputV0` is now `InputBasicV0`) |
 
 The first three were checked against their live upstream default-branch HEADs
 during the investigation. Controller support can change in later firmware.

@@ -1,9 +1,12 @@
 {
+  "min_firmware": "1.1.0-beta.5",
   "metadata": {
     "id": "alanswx.MCR",
     "name": "Bally Midway MCR",
-    "author": "Alan Steremberg",
-    "version": "0.6.0",
+    "author": "Dar, Alan Steremberg",
+    "description": "Bally Midway MCR1, MCR2, MCR3 and MCR3 Mono arcade boards (Tapper, Tron, Journey, Discs of Tron and more). MiSTer cores by Dar (darfpga). Game Bub port by Alan Steremberg (alanswx).",
+    "version": "0.7.0",
+    "url": "https://github.com/alanswx/MCR_GameBub",
     "license": "See source notices"
   },
   "bitstreams": [

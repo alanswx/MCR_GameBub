@@ -1037,3 +1037,43 @@ rotation patch, opt-in interface and requested-status register, scaling,
 clock-domain transfer, unchanged menu/readback paths, no-extra-framebuffer
 cost, MCR grip mapping, existing verification and outstanding upstream checks.
 It distinguishes implemented rotation from the broader video design proposals.
+
+## 2026-11-27: firmware v1.1 / framework v1.1.0-beta5, v0.7.0
+
+Game Bub firmware `elipsitz/gamebub` `v1.1-beta` (checked at `5fea4639`)
+refuses a core.json without a top-level `min_firmware` (commit `1196393b`)
+and changed the host input protocol (commit `c94f4e60`), so v0.6.0 does not
+load on it. Changes:
+
+- Framework `c5dc0d5` on `alanswx/framework` `feature/video-rotation-beta5`
+  (pushed 2026-11-27): the rotation commit cherry-picked onto upstream
+  v1.1.0-beta5 `3845381`. Only `HandheldTop.scala` conflicted (imports,
+  register map). beta5 uses `0x0108` for input capabilities, so the
+  informational rotation register moved to `0x010C`. Made and first built
+  in Universal_GameBub (same framework).
+- `InputV0` -> `InputBasicV0`; audio ports `logic signed` (gb_mcr_audio
+  already produced two's-complement samples).
+- core.json: `min_firmware` `1.1.0-beta.5`, version 0.7.0, author
+  `Dar, Alan Steremberg`, description and url. files.json/settings.json
+  already pass the firmware's new load-time validation.
+- `scripts/package.py` stamps `release_date` and runs
+  `scripts/check_release.py` (Game Bub Core Directory rules) on release ZIPs.
+- `scripts/check_rotation_defaults.py` now elaborates ColecoVision and
+  Apple IIgs on the fork and on a stock beta5 worktree and compares them,
+  replacing the db9d3b0 hash fixture.
+- Credits for Dar and the component authors in README and RELEASE_README.
+
+Results (simulated/routed, not device-tested):
+- Routed with timing met: WNS 0.119 ns, WHS 0.030 ns (Vivado 2025.2).
+- `scripts/check_rotation.py --defaults`: mapper test passes; ColecoVision
+  and Apple IIgs default HDL identical to stock beta5 (15 modules each).
+- Import checks, `generate_gamedb.py --check`, `lint.sh --test` and the
+  ROM builder checks pass.
+- `sim/run_tb.py --frames 120 --dump 30` (Xsim, Tapper): game identified,
+  ORIENTATION PASS for all grips, picture by frame 60, frame 90 reached
+  before the 58-minute run limit; the 120-frame end was not reached.
+- `package.py --release-zip build/MCR_GameBub_v0.7.0.zip` passes
+  `check_release.py`. No GitHub release made.
+
+Not yet device-tested on v1.1 firmware; v0.6.0 remains the release for
+firmware 1.0.x.
